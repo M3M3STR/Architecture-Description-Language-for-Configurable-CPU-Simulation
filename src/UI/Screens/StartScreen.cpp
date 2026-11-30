@@ -110,19 +110,40 @@ ScreenRequest StartScreen::DescriptionWidget() {
 
         if (ImGui::Button("Build Simulator") && !adlSource.empty()) {
             // TODO this is fore debug, remove when unneeded
+            error_viewer_.SetText("");
+            errorOutput.clear();
+
+
 			std::cout << "pre parse input: " << text_editor_.GetText() << std::endl;
             auto result = parser.parseFromString(text_editor_.GetText());
             if (result) {
                 std::cout << "parsing was successful" << std::endl;
-                ImGui::EndTable();
-                ImGui::EndChild();
-                return ScreenRequest::Loading;
+
+                std::cout << "Starting semantic errors" << std::endl;
+                ADLSemanticAnalyzer analyzer(result.value());
+
+                auto semanticResult = analyzer.analyze();
+                if (semanticResult) {
+                    std::cout << "semantic errors are empty" << std::endl;
+
+                    ImGui::EndTable();
+                    ImGui::EndChild();
+                    return ScreenRequest::Loading;
+                }
+                else {
+                    std::cout << "semantic errors are not empty" << std::endl;
+                    for (const auto& err : semanticResult.error()) {
+                        errorOutput += err + "\n";
+                    }
+                    error_viewer_.SetText(errorOutput);
+                }
+
+
             }
             else {
                 std::vector<SyntaxError> errorsList = result.error();
                 TextEditor::ErrorMarkers markers;
 
-                errorOutput = "";
                 for (auto error : errorsList) {
                     errorOutput += std::format("On Line: {} there is an error: {}\n", error.line, error.msg);
                     markers.insert(std::make_pair<int, std::string>(error.line, std::move(error.msg)));
@@ -205,6 +226,7 @@ ScreenRequest StartScreen::draw() {
     ImGui::SetNextWindowPos(viewport->WorkPos);
     ImGui::SetNextWindowSize(viewport->WorkSize);
 
+    //TODO cry...
     ImGui::Begin("Start", nullptr, window_flags);
 
     headerWidget();

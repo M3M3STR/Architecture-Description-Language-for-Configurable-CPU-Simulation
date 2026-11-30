@@ -6,7 +6,7 @@
 #include "UI/Screen.h"
 #include "ADL/ParserADL.h"
 #include "TextEditor.h"
-
+#include "ADL/ADLSemanticAnalyzer.h"
 
 class StartScreen final : public Screen {
     public:

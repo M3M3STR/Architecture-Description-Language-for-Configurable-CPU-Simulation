@@ -25,4 +25,7 @@ public:
 	std::any visitOperand_type(ADLParser::Operand_typeContext* ctx) override;
 	std::any visitAccess_type(ADLParser::Access_typeContext* ctx) override;
 	void printIntermediateModel(const IntermediateModel& model);
+
+private:
+	IntermediateModel cpu;
 };

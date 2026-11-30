@@ -3,6 +3,7 @@
 
 #include "TextEditor.h"
 #include "UI/Screen.h"
+#include "ASM/ParserASM.h"
 
 class SimulatorScreen final : public Screen {
 public:
@@ -19,6 +20,7 @@ public:
     void ControlCenterWidget(ScreenRequest &result);
 
     TextEditor assembly_editor_;
+    ParserASM asm_parser;
 };
 
 #endif //ADL_SIMULATORSCREEN_H
