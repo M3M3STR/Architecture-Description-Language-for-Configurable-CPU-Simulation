@@ -38,7 +38,32 @@ void SimulatorScreen::headerWidget(ScreenRequest &result) {
         // Row 1
         ImGui::TableNextColumn(); ImGui::Text("Ricky Chat");
         ImGui::TableNextColumn();
-        ImGui::Button("Start");
+        if (ImGui::Button("Start")) {
+            // I will get
+            // On success-> std::vector<ParsedInstruction>
+            // On Failure-> std::vector<SyntaxError>
+
+            std::cout << "editor text before parse: " << assembly_editor_.GetText() << std::endl;
+            auto result = asm_parser.parseFromString(assembly_editor_.GetText());
+
+
+            if (result) {
+                std::cout << "parsing was successful" << std::endl;
+            }
+            else {
+                std::vector<SyntaxError> errorsList = result.error();
+                TextEditor::ErrorMarkers markers;
+
+                for (auto error : errorsList) {
+                    std::cout << "On Line: " << error.line << " there is an error: " << error.msg << std::endl;
+                    markers.insert(std::make_pair<int, std::string>(error.line, std::move(error.msg)));
+                }
+                assembly_editor_.SetErrorMarkers(markers);
+                std::cout << "parsing was not successful" << std::endl;
+            }
+
+
+        }
         ImGui::SameLine();
 
         ImGui::Button("Step");
@@ -48,7 +73,10 @@ void SimulatorScreen::headerWidget(ScreenRequest &result) {
         ImGui::SameLine();
 
         ImGui::TableNextColumn(); ImGui::Text("Processing");
-        ImGui::SameLine();        if (ImGui::Button("Back to Start")) result = ScreenRequest::Start;
+        ImGui::SameLine();
+        if (ImGui::Button("Back to Start")) {
+            result = ScreenRequest::Start;
+        }
         ImGui::EndTable();
     }
     //ImGui::Separator();
