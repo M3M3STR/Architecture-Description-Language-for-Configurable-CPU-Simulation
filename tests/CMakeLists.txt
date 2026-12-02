@@ -6,8 +6,7 @@
 # one task don't affect another task.
 
 
-add_executable(parserassemblertester
-        ParserAssemblerTestbench.cpp
+add_executable(parserassemblertester ParserAssemblerTestbench.cpp
 )
 
 ## TODO add 'ASM' back after it has been implemented
@@ -15,3 +14,4 @@ target_link_libraries(parserassemblertester PRIVATE
         ADL
         ASM
 )
+

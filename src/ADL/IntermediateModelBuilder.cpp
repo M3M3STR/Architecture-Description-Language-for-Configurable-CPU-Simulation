@@ -1,6 +1,5 @@
 #include "ADL/IntermediateModelBuilder.h"
 
-
 IntermediateModel cpu;
 
 // Visit the architecture node and set the name of the IntermediateModel

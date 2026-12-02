@@ -33,36 +33,43 @@ std::vector<uint64_t> Assembler::assemble(const std::vector<ParsedInstruction>& 
 
         // pack the bits using the format fields
         uint64_t machine_word = 0;
-        
-        int reg_index = 0; // keep track of which register we are on
 
-        for (const auto& field : format.fields) {
-
+        for (int f = 0; f < format.fields.size(); f++) {
+            Field field = format.fields[f];
             uint64_t value = 0;
 
             if (field.type == FieldType::OPCODE) {
                 value = ir_inst.opcode;
             } 
-            else if (field.type == FieldType::DESTINATION_REGISTER) {
-                std::string regName = inst.operands[0].text;
-            
-                if (reg_lookup.find(regName) != reg_lookup.end()) {
-                    value = reg_lookup[regName];
-                }
-            }
-            else if (field.type == FieldType::SOURCE_REGISTER) {
-                reg_index++;
-                std::string regName = inst.operands[reg_index].text;
+            else {
+                // find the matching operand by name
+                int match_index = -1;
                 
-                if (reg_lookup.find(regName) != reg_lookup.end()) {
-                    value = reg_lookup[regName];
-                }
-            }
-            else if (field.type == FieldType::IMMEDIATE_UNSIGNED) {
-                for (const auto& op : inst.operands) {
-                    if (op.type == ParsedOperandType::IMMEDIATE) {
-                        value = op.value;
+                for (int k = 0; k < ir_inst.operands.size(); k++) {
+                    if (ir_inst.operands[k].name == field.name) {
+                        match_index = k;
                         break;
+                    }
+                }
+
+                // if found a matching name then grab the actual data
+                if (match_index != -1) {
+                    if (field.type == FieldType::DESTINATION_REGISTER) {
+                        std::string regName = inst.operands[match_index].text;
+                        if (reg_lookup.find(regName) != reg_lookup.end()) {
+                            value = reg_lookup[regName];
+                        }
+                    }
+                    else if (field.type == FieldType::SOURCE_REGISTER) {
+                        std::string regName = inst.operands[match_index].text;
+                        if (reg_lookup.find(regName) != reg_lookup.end()) {
+                            value = reg_lookup[regName];
+                        }
+                    }
+                    else if (field.type == FieldType::IMMEDIATE_UNSIGNED) {
+                        if (inst.operands[match_index].type == ParsedOperandType::IMMEDIATE) {
+                            value = inst.operands[match_index].value;
+                        }
                     }
                 }
             }
