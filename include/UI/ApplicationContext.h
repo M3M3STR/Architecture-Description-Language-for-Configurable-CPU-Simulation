@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "Common/IntermediateModel.h"
 
 struct ApplicationContext {
     // std::optional<std::filesystem::path> selectedFile;
@@ -13,5 +14,6 @@ struct ApplicationContext {
     bool processingComplete = false;
 
     // std::unique_ptr<Simulator> simulator;
+    IntermediateModel model;
 };
 #endif //ADL_APPLICATIONCONTEXT_H

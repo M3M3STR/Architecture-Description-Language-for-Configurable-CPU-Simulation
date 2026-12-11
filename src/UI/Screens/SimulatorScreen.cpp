@@ -1,5 +1,8 @@
 #include "UI/Screens/SimulatorScreen.h"
 #include "imgui.h"
+#include <bitset>
+#include <cinttypes>
+
 
 ScreenRequest SimulatorScreen::draw() {
     ScreenRequest result = ScreenRequest::None;
@@ -44,14 +47,19 @@ void SimulatorScreen::headerWidget(ScreenRequest &result) {
             // On Failure-> std::vector<SyntaxError>
 
             std::cout << "editor text before parse: " << assembly_editor_.GetText() << std::endl;
-            auto result = asm_parser.parseFromString(assembly_editor_.GetText());
+            auto asm_result = asm_parser.parseFromString(assembly_editor_.GetText());
 
 
-            if (result) {
+            if (asm_result) {
                 std::cout << "parsing was successful" << std::endl;
+
+                // assuming that the input is valid, there is no semantic error
+                machineCode = Assembler::assemble(asm_result.value() ,context.model);
+
+
             }
             else {
-                std::vector<SyntaxError> errorsList = result.error();
+                std::vector<SyntaxError> errorsList = asm_result.error();
                 TextEditor::ErrorMarkers markers;
 
                 for (auto error : errorsList) {
@@ -136,23 +144,69 @@ void SimulatorScreen::CPUVisualizationWidget(ScreenRequest &result) {
 
 void SimulatorScreen::ControlCenterWidget(ScreenRequest &result) {
     ImGui::BeginChild("ControlCenterWidget",  ImVec2(0, 150), ImGuiChildFlags_Borders);
+    renderMachineCode();
+    ImGui::EndChild();
+}
 
-        ImGuiTabBarFlags tab_bar_flags = ImGuiTabBarFlags_None;
-        if (ImGui::BeginTabBar("MyTabBar", tab_bar_flags))
+void SimulatorScreen::renderMachineCode()
+{
+    ImGui::Text("Assembled Machine Code");
+
+    ImGui::Text("Instructions: %zu", machineCode.size());
+
+    ImGui::Separator();
+
+    ImGuiTableFlags flags =
+        ImGuiTableFlags_Borders |
+        ImGuiTableFlags_RowBg |
+        ImGuiTableFlags_Resizable |
+        ImGuiTableFlags_ScrollY;
+
+    if (ImGui::BeginTable(
+            "MachineCodeTable",
+            4,
+            flags,
+            ImVec2(0, 250)))
+    {
+        ImGui::TableSetupColumn("Index");
+        ImGui::TableSetupColumn("Hexadecimal");
+        ImGui::TableSetupColumn("Binary");
+        ImGui::TableSetupColumn("Decimal");
+
+        ImGui::TableHeadersRow();
+
+        for (size_t i = 0; i < machineCode.size(); i++)
         {
-            if (ImGui::BeginTabItem("Registers"))
+            uint64_t word = machineCode[i];
+
+            std::string binary =
+                std::bitset<16>(word).to_string();
+
+            // Separate binary into groups of 4 bits
+            for (int j = 12; j > 0; j -= 4)
             {
-                ImGui::Text("TODO Show registers");
-                ImGui::EndTabItem();
+                binary.insert(j, " ");
             }
-            if (ImGui::BeginTabItem("Memory"))
-            {
-                ImGui::Text("Todo Show memory");
-                ImGui::EndTabItem();
-            }
-            ImGui::EndTabBar();
+
+            ImGui::TableNextRow();
+
+            // Index
+            ImGui::TableSetColumnIndex(0);
+            ImGui::Text("%zu", i);
+
+            // Hexadecimal
+            ImGui::TableSetColumnIndex(1);
+            ImGui::Text("0x%04" PRIX64, word);
+
+            // Binary
+            ImGui::TableSetColumnIndex(2);
+            ImGui::TextUnformatted(binary.c_str());
+
+            // Decimal
+            ImGui::TableSetColumnIndex(3);
+            ImGui::Text("%" PRIu64, word);
         }
 
-
-    ImGui::EndChild();
+        ImGui::EndTable();
+    }
 }

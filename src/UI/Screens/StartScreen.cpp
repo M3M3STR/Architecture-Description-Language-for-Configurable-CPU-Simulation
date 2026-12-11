@@ -115,17 +115,18 @@ ScreenRequest StartScreen::DescriptionWidget() {
 
 
 			std::cout << "pre parse input: " << text_editor_.GetText() << std::endl;
-            auto result = parser.parseFromString(text_editor_.GetText());
-            if (result) {
+            auto Parser_result = parser.parseFromString(text_editor_.GetText());
+            if (Parser_result) {
                 std::cout << "parsing was successful" << std::endl;
 
                 std::cout << "Starting semantic errors" << std::endl;
-                ADLSemanticAnalyzer analyzer(result.value());
+                ADLSemanticAnalyzer analyzer(Parser_result.value());
 
                 auto semanticResult = analyzer.analyze();
                 if (semanticResult) {
                     std::cout << "semantic errors are empty" << std::endl;
 
+                    context.model = Parser_result.value();
                     ImGui::EndTable();
                     ImGui::EndChild();
                     return ScreenRequest::Loading;
@@ -141,7 +142,7 @@ ScreenRequest StartScreen::DescriptionWidget() {
 
             }
             else {
-                std::vector<SyntaxError> errorsList = result.error();
+                std::vector<SyntaxError> errorsList = Parser_result.error();
                 TextEditor::ErrorMarkers markers;
 
                 for (auto error : errorsList) {

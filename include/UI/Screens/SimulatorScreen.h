@@ -4,6 +4,7 @@
 #include "TextEditor.h"
 #include "UI/Screen.h"
 #include "ASM/ParserASM.h"
+#include "assembler.h"
 
 class SimulatorScreen final : public Screen {
 public:
@@ -18,9 +19,13 @@ public:
 
     void CPUVisualizationWidget(ScreenRequest &result);
     void ControlCenterWidget(ScreenRequest &result);
+    void renderMachineCode();
 
     TextEditor assembly_editor_;
     ParserASM asm_parser;
+    Assembler assembler;
+
+    std::vector<uint64_t> machineCode;
 };
 
 #endif //ADL_SIMULATORSCREEN_H
